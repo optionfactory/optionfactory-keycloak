@@ -1,5 +1,10 @@
 # Changelog
 
+## 9.23
+
+- [ENH] all: keycloak 26.8.3. Upstream moved the `theme-resources.ftl` macros (`renderStyles`, `renderScripts`, `renderFavicons`) out of `keycloak-themes` (`base/login`, `base/account`, `base/admin`) into `keycloak-services` as `theme-resources/templates/theme-resources.ftl`; the bootstrap `template.ftl` still imports it by name and resolves it from there, both on the server and in the preview. The only other theme change is a new `error-non-ascii-email` message, english only
+- [ENH] all: libphonenumber 9.0.45, surefire 3.7.0. resteasy stays at 6.2.19.Final, the version keycloak 26.8.3 declares
+
 ## 9.22
 
 - [ENH] all: keycloak 26.8.2. The `keycloak-themes` jar is byte-identical to 26.8.1, so the bootstrap fork carries over untouched. Upstream's server changes are security hardening: `kcSanitize` blanks `href`s whose scheme is not http, https or mailto, `kc_locale` is ignored unless it is a supported locale of the realm, `attachSession` refuses an authentication session with no user or bound to a different user, and the logout root authentication session gets a random id instead of the user session's
