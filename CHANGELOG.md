@@ -1,5 +1,9 @@
 # Changelog
 
+## 9.24
+
+- [ENH] all: keycloak 26.8.4. The theme changes reach the bootstrap fork through `base` and need nothing from it: `login-oauth-grant.ftl` posts the consent form as `session_code` instead of `code` (CVE-2026-133221), and the recovery codes download timestamp is formatted in the user's locale. keycloak.v2's new `kcContentWrapperClass`/`kcMarginTopClass` do not apply, bootstrap sets its own. resteasy stays at 6.2.19.Final, the version keycloak 26.8.4 declares
+
 ## 9.23
 
 - [ENH] all: keycloak 26.8.3. Upstream moved the `theme-resources.ftl` macros (`renderStyles`, `renderScripts`, `renderFavicons`) out of `keycloak-themes` (`base/login`, `base/account`, `base/admin`) into `keycloak-services` as `theme-resources/templates/theme-resources.ftl`; the bootstrap `template.ftl` still imports it by name and resolves it from there, both on the server and in the preview. The only other theme change is a new `error-non-ascii-email` message, english only
