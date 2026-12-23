@@ -1,5 +1,9 @@
 # Changelog
 
+## 9.25
+
+- [FIX] authenticators: on keycloak 26.8.4 `opfa-impersonation` ended every swap, and every return to the operator, on "session not active" (`LOGIN_ERROR session_expired`), with the swap already done: the operator came back to the client as the target without the `impersonator` claim. 26.8.4 (keycloak #55149) makes `attachSession` look an unattached session up through the identity cookie and check its state before setting it, and `restartSession` clears the state while the cookie still belongs to the previous holder. The restarted session is now read again, marked logged in and attached to the flow, as `auth-cookie` attaches the one it validates; on 26.8.3 the behaviour is unchanged
+
 ## 9.24
 
 - [ENH] all: keycloak 26.8.4. The theme changes reach the bootstrap fork through `base` and need nothing from it: `login-oauth-grant.ftl` posts the consent form as `session_code` instead of `code` (CVE-2026-133221), and the recovery codes download timestamp is formatted in the user's locale. keycloak.v2's new `kcContentWrapperClass`/`kcMarginTopClass` do not apply, bootstrap sets its own. resteasy stays at 6.2.19.Final, the version keycloak 26.8.4 declares

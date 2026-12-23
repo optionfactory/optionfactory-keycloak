@@ -162,6 +162,13 @@ public class ImpersonationAuthenticator implements Authenticator {
     /// replacement cannot work: the root authentication session carries the same id, so `attachSession` re-creates
     /// under it in this very transaction and the create discards the pending removal. `restartSession` is what
     /// `attachSession` itself uses here: one update, new start time, notes and client sessions cleared.
+    ///
+    /// The restarted session is then attached to the flow, like `auth-cookie` attaches the one it validates. Left
+    /// unattached, `attachSession` (since keycloak 26.8.4) looks the session up again through the identity cookie,
+    /// still the previous holder's, and checks its state before setting it: `restartSession` clears the state, so
+    /// the flow ends on "session not active" with the swap already done. The session is read again because the
+    /// adapter that was restarted keeps the previous user; the state is set as `attachSession` sets it after its
+    /// own restart.
     private static void restart(AuthenticationFlowContext context, UserSessionModel session, UserModel user) {
         final var authSession = context.getAuthenticationSession();
         final var rememberMe = authSession.getAuthNote(Details.REMEMBER_ME);
@@ -170,6 +177,9 @@ public class ImpersonationAuthenticator implements Authenticator {
                 "true".equalsIgnoreCase(rememberMe),
                 authSession.getAuthNote(AuthenticationProcessor.BROKER_SESSION_ID),
                 authSession.getAuthNote(AuthenticationProcessor.BROKER_USER_ID));
+        final var restarted = context.getSession().sessions().getUserSession(context.getRealm(), session.getId());
+        restarted.setState(UserSessionModel.State.LOGGED_IN);
+        context.attachUserSession(restarted);
     }
 
     private static EventBuilder audit(AuthenticationFlowContext context) {
